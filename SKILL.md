@@ -1,6 +1,6 @@
 ---
 name: travel-xhs-content
-description: 小红书旅游内容生成 Skill（GitHub 开源版）。输入景点或城市名，自动搜索爆款文案与热门标签，生成 6 种风格的中英文对照文案（系列打卡 / 情绪共鸣 / 反差吸引 / 治愈系 / 探险系 / 极简系）、每个风格 3 张配图的中英文 AI 生图 Prompt（含 1 最佳 + 2 备用），并给出发布时间、互动话术、跨平台适配建议。**不依赖任何第三方 API**，所有能力由宿主 LLM 内建完成。适用于小红书、Instagram、朋友圈、微博、抖音、视频号等多平台输出。触发词：小红书旅游文案、XHS 攻略、travel xhs、景点社媒方案、城市种草、旅游爆款、AI 生图提示词、travel-xhs-content。
+description: 小红书旅游内容生成 Skill（GitHub 开源版）。输入景点或城市名，**自动调用 WebSearch 查实时爆款**（无联网时回退到 LLM 知识 + 速查档案），生成 6 种风格的中英文对照文案（系列打卡 / 情绪共鸣 / 反差吸引 / 治愈系 / 探险系 / 极简系）、每个风格 3 张配图的中英文 AI 生图 Prompt（含 1 最佳 + 2 备用），并给出发布时间、互动话术、跨平台适配建议。**支持联网 + 离线双模式**，无任何第三方 API 依赖。
 version: 1.0.0
 license: MIT
 metadata:
@@ -56,13 +56,51 @@ metadata:
 提取 `目的地 / 平台 / 风格 / 张数 / 真实参考 / 场景`。
 若 `目的地` 在 [`references/destinations.md`](references/destinations.md) 中存在速查档案 → **直接读取缓存**，仅做差异补充；否则进入 Step 2 全量搜索。
 
-### Step 2 · 搜索 4 类信息（用宿主 LLM 内建知识 + 可选 WebFetch）
-- **景点基础**：地理位置、门票、开放时间、最佳季节、建议游玩时长
-- **交通住宿**：如何到达、推荐住宿区域
-- **美食 / 文化**：本地必吃、特色体验、非遗 / 节庆
-- **爆款规律**：标题套路、热门标签、互动话术（参考 [`references/copywriting-formulas.md`](references/copywriting-formulas.md)）
+### Step 2 · 搜索 4 类信息（**联网 + 自动回退**）
 
-> 💡 **开源原则**：本 Skill 不内置任何 API Key。所有"搜索"都通过宿主 LLM 的预训练知识 + 用户提供的参考资料完成。如用户希望补充实时数据，可手动粘贴搜索结果，Skill 会无缝吸收。
+Skill 支持两种运行模式，**优先尝试联网，失败自动回退**：
+
+#### 🌐 模式 A：联网模式（WebSearch / WebFetch）
+
+当 Agent 支持 `WebSearch` / `WebFetch` 工具时调用：
+
+| 信息类型 | 推荐工具 | 搜索词模板 |
+|---|---|---|
+| 景点门票 / 时间 | WebSearch | `{景点} 门票 开放时间 {当前年}` |
+| 爆款规律 | WebSearch | `{目的地} 小红书 爆款 2026` |
+| 实时价格 / 攻略 | WebSearch / WebFetch | `{城市} 攻略 {当前年}` |
+| 标签热度 | WebSearch | `{目的地} 小红书 热门话题` |
+| 实测信息（视频/图文） | WebFetch | 携程/小红书/抖音 URL |
+
+**完整联网策略**：见 [`references/web-search-strategy.md`](references/web-search-strategy.md)
+
+#### 📴 模式 B：离线模式（LLM 内建知识 + 速查档案）
+
+当 Agent **无 WebSearch / WebFetch 工具** 或 **联网失败**（超时/403/网络错误）时自动回退：
+
+1. **首选**：`references/destinations.md` 速查档案（已收录 20+ 景点）
+2. **兜底**：宿主 LLM 的预训练知识
+3. **补充**：用户提供的参考资料 / 截图
+
+#### ⚙️ 回退触发条件（任一即触发）
+
+```
+❌ 触发回退的条件：
+  • Agent 工具列表中无 WebSearch / WebFetch
+  • WebSearch 调用返回 timeout / 403 / network error
+  • WebSearch 返回空结果（搜索引擎无记录）
+  • 用户主动指定 web=false
+```
+
+#### 🎛️ 用户控制参数
+
+| 参数 | 默认 | 行为 |
+|---|---|---|
+| `web=auto` | ✅ | 先尝试联网，失败自动回退到离线 |
+| `web=true` |   | 仅联网模式（失败时报错） |
+| `web=false` |   | 仅离线模式（跳过联网） |
+
+> 💡 **开源原则**：本 Skill 不内置任何 API Key，所有联网都通过宿主 Agent 的 WebSearch 工具完成。零依赖 = 任何 Agent 即装即用，联网能力取决于 Agent 配置。
 
 ### Step 3 · 生成 6 种风格文案（中英对照）
 依据 [`references/copywriting-formulas.md`](references/copywriting-formulas.md) 的公式，每种风格产出：
