@@ -1,13 +1,50 @@
 ---
 name: travel-xhs-content
-description: 小红书旅游内容生成 Skill（GitHub 开源版）。输入景点或城市名，**自动调用 WebSearch 查实时爆款**（无联网时回退到 LLM 知识 + 速查档案），生成 6 种风格的中英文对照文案（系列打卡 / 情绪共鸣 / 反差吸引 / 治愈系 / 探险系 / 极简系）、每个风格 3 张配图的中英文 AI 生图 Prompt（含 1 最佳 + 2 备用），并给出发布时间、互动话术、跨平台适配建议。**支持联网 + 离线双模式**，无任何第三方 API 依赖。
-version: 1.0.0
+description: 小红书旅游内容生成 Skill（GitHub 开源版）。输入景点或城市名，**自动调用 WebSearch 查实时爆款**（无联网时回退到 LLM 知识 + 速查档案），生成 6 种风格的中英文对照文案（系列打卡 / 情绪共鸣 / 反差吸引 / 治愈系 / 探险系 / 极简系）、每个风格 3 张配图的中英文 AI 生图 Prompt（含 1 最佳 + 2 备用），并给出发布时间、互动话术、跨平台适配（小红书 / Instagram / 朋友圈 / 微博 / 抖音 / 视频号）建议。**支持联网 + 离线双模式**，零依赖、零配置、零 API Key，纯 Markdown 提示词工程。
+
+trigger_patterns:
+  # 中文核心触发词
+  primary_zh: [小红书文案, 小红书攻略, 小红书种草, XHS 文案, 景点社媒, 旅游爆款]
+  # 中文场景触发词
+  scenario_zh: [城市种草, 景点打卡, 周末游, 3天2夜, 穷游攻略, 毕业旅行, 亲子游, 情侣游]
+  # 中文工具触发词
+  tool_zh: [AI 生图提示词, prompt 工程, 配图 prompt, 文案生成器, 旅行文案]
+  # 英文触发词
+  en: [travel content generator, xiaohongshu post, RED app content,
+       travel copywriting, AI image prompt, midjourney travel, social media travel]
+  # 平台触发词
+  platforms: [小红书, RED, Instagram, 朋友圈, 微博, 抖音, 视频号, TikTok, XHS]
+  # 风格触发词
+  styles: [系列打卡, 情绪共鸣, 反差吸引, 治愈系, 探险系, 极简系]
+
+when_to_use:
+  - 用户想为某景点/城市生成小红书图文或视频脚本
+  - 用户提供景点图/城市名，需要标题 + 正文 + AI 配图 Prompt + 标签
+  - 用户想跨平台同步发布同一份内容
+  - 用户想做系列化旅游内容（川西小环线 / 中国城市巡游）
+  - 用户希望借鉴爆款规律，生成差异化内容
+
+when_not_to_use:
+  - 纯商业广告 / 品牌种草文（非真实体验种草）
+  - 与旅游目的地无关的内容（电商 / 代码 / 纯情感文案）
+  - 用户只要简短问答（如「九寨沟门票多少」），直接答即可
+
+version: 1.2.0
 license: MIT
 metadata:
   github:
     repo: travel-xhs-content
-    homepage: https://github.com/travel-xhs-content/travel-xhs-content
+    homepage: https://github.com/bethel-mark/travel-xhs-content
+  platforms: [xiaohongshu, instagram, wechat, weibo, douyin, shipinhao, tiktok, x-twitter]
+  languages: [zh-CN, en]
+  style_count: 6
+  destination_count: 38
+  example_count: 4
+  zero_dependencies: true
+  web_search_support: true
+  auto_fallback: true
 ---
+
 
 # 🌸 Travel XHS Content · 小红书旅游内容生成
 
